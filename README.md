@@ -17,7 +17,7 @@ gcc -o gorilla.exe gorilla.c -lmingw32 -lSDL2main -lSDL2 -lm
 ## Run
 
 ```bash
-./gorillas
+./gorilla
 ```
 
 ## License
