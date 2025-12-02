@@ -397,7 +397,7 @@ void GetText(int row, int col, char* buffer, int maxLen) {
     SDL_StartTextInput();
     
     while (!done) {
-        LocatePrint(row, col, "                    ", 0); // Clear area
+        DrawRectFill((col - 1) * 8, (row - 1) * 14, 20 * 8, 14, 0); // Clear area
         LocatePrint(row, col, buffer, 7);
         LocatePrint(row, col + strlen(buffer), "_", 7); // Cursor
         SDL_RenderPresent(renderer);
@@ -421,7 +421,7 @@ void GetText(int row, int col, char* buffer, int maxLen) {
     }
     
     SDL_StopTextInput();
-    LocatePrint(row, col + strlen(buffer), " ", 0); // Remove cursor
+    DrawRectFill((col + strlen(buffer) - 1) * 8, (row - 1) * 14, 8, 14, 0); // Remove cursor
 }
 
 void GetInputs() {
@@ -674,7 +674,7 @@ double GetNum(int row, int col) {
     
     while (!done) {
         // Clear input area
-        LocatePrint(row, col, "          ", 0);
+        DrawRectFill((col - 1) * 8, (row - 1) * 14, 10 * 8, 14, 0);
         LocatePrint(row, col, result, 7);
         LocatePrint(row, col + strlen(result), "_", 7); // Cursor
         SDL_RenderPresent(renderer);
@@ -708,7 +708,7 @@ double GetNum(int row, int col) {
     }
     
     SDL_StopTextInput();
-    LocatePrint(row, col, "          ", 0); // Clear the input area completely
+    DrawRectFill((col - 1) * 8, (row - 1) * 14, 10 * 8, 14, 0); // Clear the input area completely
     
     // Return 0 if empty
     if (strlen(result) == 0) return 0.0;
@@ -864,10 +864,10 @@ int DoShot(int playerNum, int x, int y) {
     if (playerNum == 2) angle = 180 - angle;
     
     // Erase Input
-    LocatePrint(2, 1, "                                        ", 0);
-    LocatePrint(2, 41, "                                        ", 0);
-    LocatePrint(3, 1, "                                        ", 0);
-    LocatePrint(3, 41, "                                        ", 0);
+    DrawRectFill(0, 14, 320, 14, 0);
+    DrawRectFill(320, 14, 320, 14, 0);
+    DrawRectFill(0, 28, 320, 14, 0);
+    DrawRectFill(320, 28, 320, 14, 0);
     
     SunHit = FALSE;
     int playerHit = PlotShot(x, y, angle, velocity, playerNum);
