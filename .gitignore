@@ -1,0 +1,17 @@
+# Build outputs
+*.o
+*.exe
+*.out
+*.a
+*.so
+*.dll
+gorilla
+
+# SDL2 specific
+*.dSYM/
+*.DS_Store
+
+# Editor/IDE
+*.vscode/
+*.idea/
+*.log
