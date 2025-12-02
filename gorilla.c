@@ -365,8 +365,8 @@ void Intro() {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
     
-    LocatePrint(4, 34, "Q B a s i c   G O R I L L A S", 15);
-    LocatePrint(6, 25, "Copyright (C) Microsoft Corporation 1990", 7);
+    LocatePrint(4, 34, "G O R I L L A S   C", 15);
+    LocatePrint(6, 25, "Copyright (C) Cod-e-Codes 2025", 7);
     LocatePrint(8, 15, "Your mission is to hit your opponent with the exploding", 7);
     LocatePrint(9, 13, "banana by varying the angle and power of your throw, taking", 7);
     LocatePrint(10, 15, "into account wind speed, gravity, and the city skyline.", 7);
