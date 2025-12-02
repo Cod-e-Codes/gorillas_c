@@ -8,10 +8,10 @@ Make sure SDL2 is installed on your system.
 
 ```bash
 # On Linux
-gcc -o gorillas gorilla.c -lSDL2 -lm
+gcc -o gorilla gorilla.c -lSDL2 -lm
 
 # On Windows (MinGW)
-gcc -o gorillas.exe gorilla.c -lmingw32 -lSDL2main -lSDL2 -lm
+gcc -o gorilla.exe gorilla.c -lmingw32 -lSDL2main -lSDL2 -lm
 ```
 
 ## Run
