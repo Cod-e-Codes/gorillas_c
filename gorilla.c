@@ -388,44 +388,71 @@ void Intro() {
     if (e.type == SDL_QUIT) exit(0);
 }
 
+// Helper to get text input
+void GetText(int row, int col, char* buffer, int maxLen) {
+    int done = FALSE;
+    SDL_Event e;
+    buffer[0] = '\0';
+    
+    SDL_StartTextInput();
+    
+    while (!done) {
+        LocatePrint(row, col, "                    ", 0); // Clear area
+        LocatePrint(row, col, buffer, 7);
+        LocatePrint(row, col + strlen(buffer), "_", 7); // Cursor
+        SDL_RenderPresent(renderer);
+        
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_TEXTINPUT) {
+                if (strlen(buffer) < maxLen - 1) {
+                    strcat(buffer, e.text.text);
+                }
+            } else if (e.type == SDL_KEYDOWN) {
+                if (e.key.keysym.sym == SDLK_BACKSPACE && strlen(buffer) > 0) {
+                    buffer[strlen(buffer) - 1] = '\0';
+                } else if (e.key.keysym.sym == SDLK_RETURN) {
+                    done = TRUE;
+                }
+            } else if (e.type == SDL_QUIT) {
+                exit(0);
+            }
+        }
+        SDL_Delay(16);
+    }
+    
+    SDL_StopTextInput();
+    LocatePrint(row, col + strlen(buffer), " ", 0); // Remove cursor
+}
+
 void GetInputs() {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
     
     char buffer[256];
     
-    // Simple Input Simulation
     LocatePrint(8, 15, "Name of Player 1 (Default = 'Player 1'): ", 7);
     SDL_RenderPresent(renderer);
-    // In a full UI toolkit we'd do real input. For parity, we assume defaults or console input
-    // To mimic blocking input in SDL without a UI lib is complex, so we hardcode defaults for this port 
-    // unless arguments are parsed. To stay user-friendly:
-    
-    // We will just wait for ENTER for default
-    SDL_Event e;
-    int done = 0;
-    while(!done) {
-         if (SDL_PollEvent(&e)) { if (e.type == SDL_KEYDOWN) done = 1; }
-    }
-    strcpy(Player1, "Player 1"); // Simplification for port robustness
+    GetText(8, 57, buffer, 16);
+    if (strlen(buffer) > 0) strcpy(Player1, buffer);
+    else strcpy(Player1, "Player 1");
 
     LocatePrint(10, 15, "Name of Player 2 (Default = 'Player 2'): ", 7);
     SDL_RenderPresent(renderer);
-    done = 0; SDL_Delay(200);
-    while(!done) { if (SDL_PollEvent(&e)) { if (e.type == SDL_KEYDOWN) done = 1; } }
-    strcpy(Player2, "Player 2");
+    GetText(10, 57, buffer, 16);
+    if (strlen(buffer) > 0) strcpy(Player2, buffer);
+    else strcpy(Player2, "Player 2");
 
     LocatePrint(12, 13, "Play to how many total points (Default = 3)", 7);
     SDL_RenderPresent(renderer);
-    done = 0; SDL_Delay(200);
-    while(!done) { if (SDL_PollEvent(&e)) { if (e.type == SDL_KEYDOWN) done = 1; } }
-    NumGames = 3;
+    GetText(12, 57, buffer, 5);
+    if (strlen(buffer) > 0) NumGames = atoi(buffer);
+    else NumGames = 3;
 
     LocatePrint(14, 17, "Gravity in Meters/Sec (Earth = 9.8)", 7);
     SDL_RenderPresent(renderer);
-    done = 0; SDL_Delay(200);
-    while(!done) { if (SDL_PollEvent(&e)) { if (e.type == SDL_KEYDOWN) done = 1; } }
-    gravity = 9.8;
+    GetText(14, 53, buffer, 10);
+    if (strlen(buffer) > 0) gravity = atof(buffer);
+    else gravity = 9.8;
 }
 
 void MakeCityScape() {
@@ -643,31 +670,48 @@ double GetNum(int row, int col) {
     int done = FALSE;
     SDL_Event e;
     
+    SDL_StartTextInput();
+    
     while (!done) {
-        LocatePrint(row, col, "        ", 0); // Clear area
+        // Clear input area
+        LocatePrint(row, col, "          ", 0);
         LocatePrint(row, col, result, 7);
         LocatePrint(row, col + strlen(result), "_", 7); // Cursor
         SDL_RenderPresent(renderer);
         
-        if (SDL_WaitEvent(&e)) {
-            if (e.type == SDL_KEYDOWN) {
-                if (e.key.keysym.sym >= SDLK_0 && e.key.keysym.sym <= SDLK_9) {
-                    if (strlen(result) < 5) {
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_TEXTINPUT) {
+                char ch = e.text.text[0];
+                // Accept digits, decimal point, and negative sign
+                if ((ch >= '0' && ch <= '9') || ch == '.' || (ch == '-' && strlen(result) == 0)) {
+                    if (strlen(result) < 10) {
                         int len = strlen(result);
-                        result[len] = (char)e.key.keysym.sym;
+                        result[len] = ch;
                         result[len+1] = '\0';
                     }
-                } else if (e.key.keysym.sym == SDLK_BACKSPACE) {
-                    if (strlen(result) > 0) result[strlen(result)-1] = '\0';
+                }
+            } else if (e.type == SDL_KEYDOWN) {
+                if (e.key.keysym.sym == SDLK_BACKSPACE && strlen(result) > 0) {
+                    result[strlen(result) - 1] = '\0';
                 } else if (e.key.keysym.sym == SDLK_RETURN) {
                     done = TRUE;
+                } else if (e.key.keysym.sym == SDLK_MINUS && strlen(result) == 0) {
+                    // Allow minus at start via keydown as well
+                    result[0] = '-';
+                    result[1] = '\0';
                 }
             } else if (e.type == SDL_QUIT) {
                 exit(0);
             }
         }
+        SDL_Delay(16);
     }
-    LocatePrint(row, col + strlen(result), " ", 0); // Remove cursor
+    
+    SDL_StopTextInput();
+    LocatePrint(row, col, "          ", 0); // Clear the input area completely
+    
+    // Return 0 if empty
+    if (strlen(result) == 0) return 0.0;
     return atof(result);
 }
 
